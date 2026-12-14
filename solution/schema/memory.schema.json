@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mnemos/memory.schema.json",
+  "title": "Mnemos memory",
+  "description": "One memory, stored as <project>/.mnemos/memories/<id>.json. Validated in code by lib/schema.mjs; this file documents the same shape.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "kind", "visibility", "statement", "rationale", "source", "scope", "lifecycle", "anchors", "enforcement", "revision", "created_at", "updated_at", "history"],
+  "properties": {
+    "schema_version": { "const": 1, "description": "Format version of this file. Older files are migrated on read." },
+    "id": { "type": "string", "pattern": "^mn_\\d{8}_[0-9a-f]{6}$" },
+    "kind": { "enum": ["decision", "rule", "lesson", "known_issue"] },
+    "visibility": { "enum": ["shared", "local"], "description": "shared: in .mnemos/memories/, committed for the team. local: in .mnemos/local/, gitignored, for personal facts (accounts, emails, personal URLs, machine paths). Files written before this field existed are read as shared." },
+    "statement": { "type": "string", "minLength": 1, "maxLength": 500, "description": "The rule in one imperative sentence." },
+    "rationale": { "type": ["string", "null"], "maxLength": 1000, "description": "Why. Null only when nobody said." },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["who", "author", "when", "session", "quote"],
+      "properties": {
+        "who": { "enum": ["user", "claude", "observed"] },
+        "author": { "type": ["string", "null"], "maxLength": 100 },
+        "when": { "type": "string", "format": "date-time" },
+        "session": { "type": ["string", "null"], "maxLength": 100 },
+        "quote": { "type": ["string", "null"], "maxLength": 280, "description": "A short quote of what was said. Never a transcript." }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["global", "paths", "commands", "tasks"],
+      "properties": {
+        "global": { "type": "boolean" },
+        "paths": { "type": "array", "maxItems": 20, "items": { "type": "string", "description": "POSIX glob relative to the project root." } },
+        "commands": { "type": "array", "maxItems": 20, "items": { "type": "string", "description": "Command family, e.g. \"pac pages upload\"." } },
+        "tasks": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 40 } }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "status_reason", "until", "supersedes", "superseded_by"],
+      "properties": {
+        "status": { "enum": ["active", "stale", "expired", "superseded", "retired"] },
+        "status_reason": { "type": ["string", "null"], "maxLength": 300 },
+        "until": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "value"],
+              "properties": {
+                "type": { "enum": ["branch_merged", "tag_exists", "date", "file_exists", "file_absent", "file_contains", "file_lacks"] },
+                "value": { "type": "string", "description": "branch_merged: a branch; tag_exists: a git tag; date: YYYY-MM-DD; file_*: a project-relative path" },
+                "pattern": { "type": "string", "maxLength": 200, "description": "file_contains / file_lacks only: literal text looked for in the file" }
+              }
+            }
+          ]
+        },
+        "supersedes": { "type": "array", "items": { "type": "string", "pattern": "^mn_\\d{8}_[0-9a-f]{6}$" } },
+        "superseded_by": { "type": ["string", "null"], "pattern": "^mn_\\d{8}_[0-9a-f]{6}$" }
+      }
+    },
+    "anchors": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "value"],
+        "properties": {
+          "type": { "enum": ["path", "symbol", "npm_script", "command", "text"] },
+          "value": { "type": "string" },
+          "in": { "type": "string", "description": "symbol: the folder or file to look in; text: the file that must contain the literal value (a config key, a setting)." }
+        }
+      }
+    },
+    "enforcement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "match", "block_after", "violations"],
+      "properties": {
+        "level": { "enum": ["inform", "remind", "block"] },
+        "match": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["tool"],
+              "properties": {
+                "tool": { "type": "string", "pattern": "^[A-Za-z_*]+(\\|[A-Za-z_*]+)*$" },
+                "path_glob": { "type": "string" },
+                "command_regex": { "type": "string", "maxLength": 300 }
+              }
+            }
+          ]
+        },
+        "block_after": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "violations": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "session", "evidence"],
+            "properties": {
+              "at": { "type": "string", "format": "date-time" },
+              "session": { "type": ["string", "null"] },
+              "evidence": { "type": "string", "maxLength": 280 }
+            }
+          }
+        }
+      }
+    },
+    "revision": { "type": "integer", "minimum": 1, "description": "Goes up by one on every change." },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "history": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rev", "at", "event", "reason"],
+        "properties": {
+          "rev": { "type": "integer", "minimum": 1 },
+          "at": { "type": "string", "format": "date-time" },
+          "event": { "enum": ["created", "updated", "status_changed", "superseded", "violation", "escalated", "migrated"] },
+          "reason": { "type": ["string", "null"] },
+          "changes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

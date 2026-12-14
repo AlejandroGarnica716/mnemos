@@ -1,5 +1,11 @@
 {
-  "name": "never-say-it-twice",
+  "name": "mnemos",
   "version": "0.1.0",
-  "description": "My entry for the Never say it twice challenge."
+  "description": "Mnemos: a project memory for Claude Code. Keeps what was agreed and why, notices when it stops being true, and brings it back where it matters.",
+  "author": {
+    "name": "Alejandro Garnica"
+  },
+  "homepage": "https://github.com/AlejandroGarnica716/mnemos",
+  "repository": "https://github.com/AlejandroGarnica716/mnemos",
+  "license": "MIT"
 }

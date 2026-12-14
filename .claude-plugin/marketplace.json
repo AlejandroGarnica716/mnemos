@@ -1,11 +1,12 @@
 {
-  "name": "never-say-it-twice",
-  "owner": { "name": "Your name" },
+  "name": "mnemos",
+  "owner": { "name": "Alejandro Garnica" },
+  "description": "Mnemos, a project memory for Claude Code.",
   "plugins": [
     {
-      "name": "never-say-it-twice",
+      "name": "mnemos",
       "source": "./solution",
-      "description": "My entry for the Never say it twice challenge."
+      "description": "Mnemos: a project memory for Claude Code. Keeps what was agreed and why, notices when it stops being true, and brings it back where it matters."
     }
   ]
 }

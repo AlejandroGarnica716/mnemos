@@ -44,7 +44,13 @@ A memory applies to the whole project, to some folders, to a command, or to a ki
 /plugin install mnemos --marketplace AlejandroGarnica716/mnemos
 ```
 
-Or in two steps:
+**SSH not set up for GitHub?** The short `owner/repo` form above can then fail with an error such as `Host key verification failed`. Use the HTTPS address instead; it installs the same plugin:
+
+```
+/plugin install mnemos --marketplace https://github.com/AlejandroGarnica716/mnemos.git
+```
+
+Or in two steps (if SSH isn't set up, put the HTTPS address after `marketplace add`):
 
 ```
 /plugin marketplace add AlejandroGarnica716/mnemos
